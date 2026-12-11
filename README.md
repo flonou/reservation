@@ -23,6 +23,12 @@ It allows to acquit the return of a material. If the reservation of a material i
 
 ## How it works
 
+### Availability filters
+
+Administrators can enable group and status filters in the plugin configuration. Both are disabled by default, so existing searches remain unchanged. Administrators can select default statuses and choose no default groups, fixed groups, or the current user's groups. GLPI's recursive group memberships are included. A user with no groups has no group restriction.
+
+Users can change or clear the defaults when searching. Multiple values within one filter match any selected value; group and status filters are combined. Group matching uses the item's assigned group, not its technical group. Item types without the selected field do not match that filter. The filters narrow the availability list but do not grant or restrict permissions, and do not change the API.
+
 There are 2 automatic actions :
 
 - checkReservations : it watchs reservations to automatically extends reservations, delay or cancel conflicted reservations, merge it if it's the same user. If check in is enabled, cancel the reservation if user did'nt checked in.

@@ -226,6 +226,10 @@ class PluginReservationCategory extends CommonDBTM
                 ];
             }
 
+            if (!PluginReservationFilter::applyCriteria($criteria, $item, $itemtable, $optional['availability_filters'] ?? [])) {
+                continue;
+            }
+
             $iterator = $DB->request($criteria);
             foreach ($iterator as $row) {
                 $result[] = array_merge($row, ['itemtype' => $itemtype]);

@@ -92,7 +92,7 @@ class PluginReservationReservation extends CommonDBTM
      * @param string $end the end date with "Y-m-d H:i:s"
      * @return array array of reservations items
      */
-    public static function getAvailablesItems($begin, $end)
+    public static function getAvailablesItems($begin, $end, array $filters = [])
     {
         global $DB, $CFG_GLPI;
 
@@ -187,6 +187,10 @@ class PluginReservationReservation extends CommonDBTM
                 $criteria['WHERE'][] = [
                     'glpi_locations.id' => getSonsOf('glpi_locations', (int) $_POST['locations_id']),
                 ];
+            }
+
+            if (!PluginReservationFilter::applyCriteria($criteria, $item, $itemtable, $filters)) {
+                continue;
             }
 
             $iterator = $DB->request($criteria);

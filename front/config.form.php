@@ -7,6 +7,18 @@ if ($plugin->isActivated("reservation")) {
     $PluginReservationConfig = new PluginReservationConfig();
     Session::checkRightsOr("config", [CREATE, UPDATE, DELETE]);
 
+    if (isset($_POST['reservation_filter_config'])) {
+        $PluginReservationConfig->setConfigurationValue('filter_groups_enabled', ($_POST['filter_groups_enabled'] ?? '') === '1' ? '1' : '0');
+        $PluginReservationConfig->setConfigurationValue('filter_states_enabled', ($_POST['filter_states_enabled'] ?? '') === '1' ? '1' : '0');
+        $group_mode = $_POST['filter_groups_default'] ?? 'none';
+        if (!is_string($group_mode) || !in_array($group_mode, ['none', 'fixed', 'user_groups'], true)) {
+            $group_mode = 'none';
+        }
+        $PluginReservationConfig->setConfigurationValue('filter_groups_default', $group_mode);
+        PluginReservationFilter::saveDefaultIds('groups_id', $_POST['filter_default_groups'] ?? []);
+        PluginReservationFilter::saveDefaultIds('states_id', $_POST['filter_default_states'] ?? []);
+    }
+
     if (isset($_POST["mode_auto"])) {
         $PluginReservationConfig->setMailAutomaticAction($_POST["mode_auto"]);
         $PluginReservationConfig->setConfigurationValue("mode_auto", $_POST["mode_auto"]);
