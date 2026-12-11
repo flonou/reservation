@@ -19,15 +19,104 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: inc/config.class.php
+msgid "Add filter"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Text"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Number"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Yes/No"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Date"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Date and time"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Dropdown"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Equals"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Contains"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Include"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Exclude"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Order"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Operator"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Default value"
+msgstr ""
+
+#: inc/config.class.php
+msgid "When the field is missing"
+msgstr ""
+
+#: inc/config.class.php
+msgid "When the value is unset"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Item type mappings"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Field not present"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Unsupported"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Previously selected field is unavailable"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Select a field or mark it absent"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Suggested"
+msgstr ""
+
+#: front/config.form.php
+#, php-format
+msgid "Could not save filter: %s"
+msgstr ""
+
+#: inc/filter.class.php
+msgid "Dropdown mappings must use the same value domain"
+msgstr ""
+
+#: inc/config.class.php
 msgid "Availability filters"
-msgstr ""
-
-#: inc/config.class.php
-msgid "Enable group filter"
-msgstr ""
-
-#: inc/config.class.php
-msgid "Default groups"
 msgstr ""
 
 #: inc/config.class.php
@@ -40,14 +129,6 @@ msgstr ""
 
 #: inc/config.class.php
 msgid "Current user groups"
-msgstr ""
-
-#: inc/config.class.php
-msgid "Enable status filter"
-msgstr ""
-
-#: inc/config.class.php
-msgid "Default statuses"
 msgstr ""
 
 #: inc/task.class.php:168

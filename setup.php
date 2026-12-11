@@ -2,7 +2,7 @@
 
 define('PLUGIN_RESERVATION_GLPI_MIN_VERSION', '12.0.0');
 define('PLUGIN_RESERVATION_GLPI_MAX_VERSION', '12.0.99');
-define('PLUGIN_RESERVATION_VERSION', '3.2.0');
+define('PLUGIN_RESERVATION_VERSION', '3.4.0');
 
 /**
  * Init the hooks of the plugins - Needed
@@ -15,7 +15,7 @@ function plugin_init_reservation()
 
     $PLUGIN_HOOKS['csrf_compliant']['reservation'] = true;
     $PLUGIN_HOOKS['add_css']['reservation'][] = "css/views.css";
-    $PLUGIN_HOOKS['add_javascript']['reservation'] = ['js/tools.js'];
+    $PLUGIN_HOOKS['add_javascript']['reservation'] = ['js/tools.js', 'js/filter-options.js'];
     $PLUGIN_HOOKS['config_page']['reservation'] = 'front/config.form.php';
     $PLUGIN_HOOKS['item_add']['reservation'] = ['Reservation' => 'plugin_item_add_reservation'];
     $PLUGIN_HOOKS['item_update']['reservation'] = ['Reservation' => 'plugin_item_update_reservation'];

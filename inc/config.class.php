@@ -394,45 +394,131 @@ class PluginReservationConfig extends CommonDBTM
         echo '<tr><th>' . __('Availability filters', 'reservation') . '</th></tr>';
         echo "<input type='hidden' name='reservation_filter_config' value='1'>";
 
-        $group_filter = $this->getConfigurationValue('filter_groups_enabled', 0);
-        echo '<tr class="tab_bg_2"><td>';
-        echo "<input type='hidden' name='filter_groups_enabled' value='0'>";
-        echo "<input type='checkbox' name='filter_groups_enabled' value='1' " . ($group_filter ? 'checked' : '') . '> ';
-        echo __('Enable group filter', 'reservation') . '</td></tr>';
-
-        $group_mode = $this->getConfigurationValue('filter_groups_default', 'none');
-        echo '<tr class="tab_bg_2"><td>' . __('Default groups', 'reservation') . ' : ';
-        Dropdown::showFromArray('filter_groups_default', [
-            'none' => __('No default', 'reservation'),
-            'fixed' => __('Selected groups', 'reservation'),
-            'user_groups' => __('Current user groups', 'reservation'),
-        ], ['value' => $group_mode]);
-        echo '</td></tr>';
-        echo '<tr class="tab_bg_2"><td>' . __('Selected groups', 'reservation') . ' : ';
-        Dropdown::show('Group', [
-            'name' => 'filter_default_groups[]',
-            'multiple' => true,
-            'values' => PluginReservationFilter::getDefaultIds('groups_id'),
-            'entity' => $_SESSION['glpiactiveentities'],
-        ]);
-        echo '</td></tr>';
-
-        $status_filter = $this->getConfigurationValue('filter_states_enabled', 0);
-        echo '<tr class="tab_bg_2"><td>';
-        echo "<input type='hidden' name='filter_states_enabled' value='0'>";
-        echo "<input type='checkbox' name='filter_states_enabled' value='1' " . ($status_filter ? 'checked' : '') . '> ';
-        echo __('Enable status filter', 'reservation') . '</td></tr>';
-        echo '<tr class="tab_bg_2"><td>' . __('Default statuses', 'reservation') . ' : ';
-        Dropdown::show('State', [
-            'name' => 'filter_default_states[]',
-            'multiple' => true,
-            'values' => PluginReservationFilter::getDefaultIds('states_id'),
-            'entity' => $_SESSION['glpiactiveentities'],
-        ]);
-        echo '</td></tr></table>';
+        $this->showGenericFilterConfiguration();
+        echo '</table>';
 
         echo "<input class=\"submit\" type=\"submit\" value='" . _sx('button', 'Save') . "'>";
         echo "</div>";
+    }
+
+    private function showGenericFilterConfiguration()
+    {
+        global $CFG_GLPI;
+
+        $definitions = PluginReservationFilter::getGenericDefinitions();
+        $definitions['new'] = [
+            'name' => '', 'filter_type' => 'text', 'operator' => 'equals', 'default_value' => '',
+            'default_mode' => 'fixed',
+            'missing_policy' => 'include', 'unset_policy' => 'exclude', 'is_active' => 0,
+            'position' => count($definitions), 'mappings' => [],
+        ];
+        $itemtypes = [];
+        foreach ($CFG_GLPI['reservation_types'] as $itemtype) {
+            $item = getItemForItemtype($itemtype);
+            if ($item) {
+                $itemtypes[$itemtype] = [$item, PluginReservationFilter::getSearchOptions($itemtype)];
+            }
+        }
+        $types = [
+            'text' => __('Text', 'reservation'),
+            'number' => __('Number', 'reservation'),
+            'boolean' => __('Yes/No', 'reservation'),
+            'date' => __('Date', 'reservation'),
+            'datetime' => __('Date and time', 'reservation'),
+            'dropdown' => __('Dropdown', 'reservation'),
+        ];
+        $operators = [
+            'equals' => __('Equals', 'reservation'),
+            'contains' => __('Contains', 'reservation'),
+            'gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<=',
+        ];
+        $policies = ['include' => __('Include', 'reservation'), 'exclude' => __('Exclude', 'reservation')];
+
+        foreach ($definitions as $id => $filter) {
+            $prefix = 'generic_filters[' . $id . ']';
+            echo '<tr class="tab_bg_2"><td>';
+            echo '<fieldset><legend>' . htmlescape($id === 'new' ? __('Add filter', 'reservation') : $filter['name']) . '</legend>';
+            echo '<label>' . __('Name') . ' <input type="text" name="' . $prefix . '[name]" value="' . htmlescape($filter['name']) . '"></label> ';
+            echo '<label>' . __('Order', 'reservation') . ' <input type="number" min="0" name="' . $prefix . '[position]" value="' . (int) $filter['position'] . '"></label> ';
+            echo '<input type="hidden" name="' . $prefix . '[is_active]" value="0">';
+            echo '<label><input type="checkbox" name="' . $prefix . '[is_active]" value="1" ' . (!empty($filter['is_active']) ? 'checked' : '') . '> ' . __('Active') . '</label> ';
+            if ($id !== 'new') {
+                echo '<label><input type="checkbox" name="' . $prefix . '[delete]" value="1"> ' . __('Delete') . '</label>';
+            }
+            echo '<br>' . __('Type') . ' : ';
+            Dropdown::showFromArray($prefix . '[filter_type]', $types, ['value' => $filter['filter_type']]);
+            echo ' ' . __('Operator', 'reservation') . ' : ';
+            Dropdown::showFromArray($prefix . '[operator]', $operators, ['value' => $filter['operator']]);
+            echo ' ' . __('Default value', 'reservation') . ' : ';
+            if ($filter['filter_type'] === 'dropdown' && !empty($filter['dropdown_type']) && is_subclass_of($filter['dropdown_type'], CommonDropdown::class)) {
+                if ($filter['dropdown_type'] === Group::class) {
+                    Dropdown::showFromArray($prefix . '[default_mode]', [
+                        'none' => __('No default', 'reservation'),
+                        'fixed' => __('Selected groups', 'reservation'),
+                        'user_groups' => __('Current user groups', 'reservation'),
+                    ], ['value' => $filter['default_mode'] ?? 'fixed']);
+                }
+                Dropdown::show($filter['dropdown_type'], [
+                    'name' => $prefix . '[default_value][]',
+                    'multiple' => true,
+                    'values' => $filter['default_value'],
+                    'entity' => $_SESSION['glpiactiveentities'],
+                ]);
+            } elseif ($filter['filter_type'] === 'boolean') {
+                Dropdown::showFromArray($prefix . '[default_value]', [
+                    '' => __('No default', 'reservation'),
+                    '0' => __('No'),
+                    '1' => __('Yes'),
+                ], ['value' => $filter['default_value'] ?? '']);
+            } else {
+                $inputType = match ($filter['filter_type']) {
+                    'number' => 'number',
+                    'date' => 'date',
+                    'datetime' => 'datetime-local',
+                    default => 'text',
+                };
+                $defaultValue = is_string($filter['default_value'] ?? null) ? $filter['default_value'] : '';
+                if ($inputType === 'datetime-local') {
+                    $defaultValue = str_replace(' ', 'T', $defaultValue);
+                }
+                echo '<input type="' . $inputType . '"' . ($inputType === 'number' ? ' step="any"' : '') . ' name="' . $prefix . '[default_value]" value="' . htmlescape($defaultValue) . '">';
+            }
+            echo '<br>' . __('When the field is missing', 'reservation') . ' : ';
+            Dropdown::showFromArray($prefix . '[missing_policy]', $policies, ['value' => $filter['missing_policy']]);
+            echo ' ' . __('When the value is unset', 'reservation') . ' : ';
+            Dropdown::showFromArray($prefix . '[unset_policy]', $policies, ['value' => $filter['unset_policy']]);
+            echo '<details><summary>' . __('Item type mappings', 'reservation') . '</summary>';
+            foreach ($itemtypes as $itemtype => [$item, $options]) {
+                $current = $filter['mappings'][$itemtype] ?? null;
+                $currentId = is_array($current) ? ($current['option_id'] ?? '') : '';
+                $currentOption = $options[$currentId] ?? null;
+                $isStale = is_array($current) && (!is_array($currentOption) || !PluginReservationFilter::matchesSavedOption($item, $currentOption, $current, $filter['filter_type']));
+                $needsReview = !array_key_exists($itemtype, $filter['mappings']);
+                echo '<input type="hidden" name="' . htmlescape($prefix . '[mappings][' . $itemtype . ']') . '" value="__unavailable__">';
+                echo '<label>' . htmlescape($item->getTypeName(1)) . ' <select data-generic-mapping="1" data-suggested-label="' . htmlescape(__('Suggested', 'reservation')) . '" name="' . htmlescape($prefix . '[mappings][' . $itemtype . ']') . '">';
+                echo '<option value="">' . __('Field not present', 'reservation') . '</option>';
+                if ($isStale) {
+                    echo '<option value="__unavailable__" selected disabled>' . __('Previously selected field is unavailable', 'reservation') . '</option>';
+                } elseif ($needsReview) {
+                    echo '<option value="__unavailable__" selected disabled>' . __('Select a field or mark it absent', 'reservation') . '</option>';
+                }
+                foreach ($options as $optionId => $option) {
+                    if (!is_numeric($optionId) || !is_array($option) || !isset($option['name']) || !is_string($option['name'])) {
+                        continue;
+                    }
+                    $type = PluginReservationFilter::directOptionType($item, $option);
+                    $selected = !$isStale && (string) $optionId === (string) $currentId;
+                    echo '<option value="' . (int) $optionId . '"' . ($selected ? ' selected' : '') . ($type === null ? ' disabled' : '');
+                    if ($type === 'dropdown') {
+                        echo ' data-domain="' . htmlescape($option['table']) . '" data-linkfield="' . htmlescape($option['linkfield']) . '" data-search-field="' . htmlescape($option['field']) . '"';
+                    }
+                    echo '>';
+                    echo htmlescape($option['name'] . ($type === null ? ' (' . __('Unsupported', 'reservation') . ')' : ' (' . $types[$type] . ')')) . '</option>';
+                }
+                echo '</select></label><br>';
+            }
+            echo '</details></fieldset></td></tr>';
+        }
     }
 
     private function showConfigCategoriesForm()

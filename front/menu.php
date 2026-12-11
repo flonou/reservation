@@ -123,25 +123,33 @@ if (isset($_POST['submit'])) {
 // }
 
 $reservation_types = PluginReservationMenu::getReservationTypes();
-$enabled_filters = PluginReservationFilter::getEnabled();
 $submitted_filters = null;
 if (isset($_POST['reservation_filter_form'])) {
     $submitted_filters = $_POST;
 } elseif (!isset($_GET['reset']) && ($_POST !== [] || isset($_GET['nextday']) || isset($_GET['previousday'])) && isset($_SESSION['glpi_plugin_reservation_filters'])) {
     $submitted_filters = $_SESSION['glpi_plugin_reservation_filters'];
 }
-$filter_defaults = $submitted_filters === null ? PluginReservationFilter::getDefaults($enabled_filters) : [];
-$filter_selections = PluginReservationFilter::visibleSelections(
-    PluginReservationFilter::resolveSelections($enabled_filters, $submitted_filters, $filter_defaults)
+$generic_definitions = PluginReservationFilter::getGenericDefinitions(true);
+$submitted_generic = $submitted_filters === null ? null : ($submitted_filters['generic_filters'] ?? $submitted_filters['generic'] ?? []);
+$generic_selections = PluginReservationFilter::resolveGenericSelections(
+    $generic_definitions,
+    $submitted_generic === null ? null : (is_array($submitted_generic) ? $submitted_generic : [])
 );
-$_SESSION['glpi_plugin_reservation_filters'] = $filter_selections;
+$generic_display_selections = $generic_selections;
+foreach ($generic_definitions as $id => $definition) {
+    if ($definition['filter_type'] === 'dropdown') {
+        $generic_display_selections[$id] = PluginReservationFilter::normalizeIds($generic_selections[$id] ?? []);
+    }
+}
+$_SESSION['glpi_plugin_reservation_filters'] = ['generic' => $generic_selections];
 
 TemplateRenderer::getInstance()->display('@reservation/dates_forms.html.twig', [
     'reservation_types' => $reservation_types,
     'default_location' => (int) ($_POST['locations_id'] ?? User::getById(Session::getLoginUserID())->fields['locations_id'] ?? 0),
     'form_dates' => $form_dates,
-    'enabled_filters' => $enabled_filters,
-    'filter_selections' => $filter_selections,
+    'generic_definitions' => $generic_definitions,
+    'generic_selections' => $generic_selections,
+    'generic_display_selections' => $generic_display_selections,
 ]);
 
 $menu = new PluginReservationMenu();

@@ -19,16 +19,105 @@ msgstr ""
 "X-Generator: Poedit 3.0.1\n"
 
 #: inc/config.class.php
+msgid "Add filter"
+msgstr "Ajouter un filtre"
+
+#: inc/config.class.php
+msgid "Text"
+msgstr "Texte"
+
+#: inc/config.class.php
+msgid "Number"
+msgstr "Nombre"
+
+#: inc/config.class.php
+msgid "Yes/No"
+msgstr "Oui/Non"
+
+#: inc/config.class.php
+msgid "Date"
+msgstr "Date"
+
+#: inc/config.class.php
+msgid "Date and time"
+msgstr "Date et heure"
+
+#: inc/config.class.php
+msgid "Dropdown"
+msgstr "Liste déroulante"
+
+#: inc/config.class.php
+msgid "Equals"
+msgstr "Égal à"
+
+#: inc/config.class.php
+msgid "Contains"
+msgstr "Contient"
+
+#: inc/config.class.php
+msgid "Include"
+msgstr "Inclure"
+
+#: inc/config.class.php
+msgid "Exclude"
+msgstr "Exclure"
+
+#: inc/config.class.php
+msgid "Order"
+msgstr "Ordre"
+
+#: inc/config.class.php
+msgid "Operator"
+msgstr "Opérateur"
+
+#: inc/config.class.php
+msgid "Default value"
+msgstr "Valeur par défaut"
+
+#: inc/config.class.php
+msgid "When the field is missing"
+msgstr "Lorsque le champ est absent"
+
+#: inc/config.class.php
+msgid "When the value is unset"
+msgstr "Lorsque la valeur n'est pas renseignée"
+
+#: inc/config.class.php
+msgid "Item type mappings"
+msgstr "Correspondances par type de matériel"
+
+#: inc/config.class.php
+msgid "Field not present"
+msgstr "Champ absent"
+
+#: inc/config.class.php
+msgid "Unsupported"
+msgstr "Non pris en charge"
+
+#: inc/config.class.php
+msgid "Previously selected field is unavailable"
+msgstr "Le champ précédemment sélectionné n'est pas disponible"
+
+#: inc/config.class.php
+msgid "Select a field or mark it absent"
+msgstr "Sélectionnez un champ ou indiquez son absence"
+
+#: inc/config.class.php
+msgid "Suggested"
+msgstr "Suggéré"
+
+#: front/config.form.php
+#, php-format
+msgid "Could not save filter: %s"
+msgstr "Impossible d'enregistrer le filtre : %s"
+
+#: inc/filter.class.php
+msgid "Dropdown mappings must use the same value domain"
+msgstr "Les correspondances doivent utiliser la même liste de valeurs"
+
+#: inc/config.class.php
 msgid "Availability filters"
 msgstr "Filtres de disponibilité"
-
-#: inc/config.class.php
-msgid "Enable group filter"
-msgstr "Activer le filtre par groupe"
-
-#: inc/config.class.php
-msgid "Default groups"
-msgstr "Groupes par défaut"
 
 #: inc/config.class.php
 msgid "No default"
@@ -41,14 +130,6 @@ msgstr "Groupes sélectionnés"
 #: inc/config.class.php
 msgid "Current user groups"
 msgstr "Groupes de l'utilisateur courant"
-
-#: inc/config.class.php
-msgid "Enable status filter"
-msgstr "Activer le filtre par statut"
-
-#: inc/config.class.php
-msgid "Default statuses"
-msgstr "Statuts par défaut"
 
 #: inc/task.class.php:168
 #, php-format

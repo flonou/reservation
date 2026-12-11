@@ -118,6 +118,26 @@ function plugin_reservation_install()
         $DB->doQuery($query, $DB->error());
     }
 
+    if (!$DB->tableExists('glpi_plugin_reservation_genericfilters')) {
+        $query = "CREATE TABLE `glpi_plugin_reservation_genericfilters` (
+                `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
+                `name` varchar(255) NOT NULL,
+                `filter_type` varchar(16) NOT NULL,
+                `operator` varchar(16) NOT NULL,
+                `default_value` longtext NULL,
+                `default_mode` varchar(255) NOT NULL DEFAULT 'fixed',
+                `missing_policy` varchar(8) NOT NULL DEFAULT 'include',
+                `unset_policy` varchar(8) NOT NULL DEFAULT 'exclude',
+                `is_active` tinyint NOT NULL DEFAULT 0,
+                `position` int UNSIGNED NOT NULL DEFAULT 0,
+                `mappings` longtext NOT NULL,
+                PRIMARY KEY (`id`),
+                KEY `position` (`position`)
+                ) ENGINE=InnoDB DEFAULT CHARSET={$default_charset} COLLATE={$default_collation}";
+        $DB->doQuery($query, $DB->error());
+    }
+    $migration->addField('glpi_plugin_reservation_genericfilters', 'default_mode', 'string', ['value' => 'fixed']);
+
     $cron = new CronTask();
 
     if ($cron->getFromDBbyName('PluginReservationTask', 'SurveilleResa')) { // plugin < 2.0.0
@@ -154,6 +174,7 @@ function plugin_reservation_install()
 
     //execute the whole migration
     $migration->executeMigration();
+    PluginReservationFilter::migrateLegacyFilters();
 
     return true;
 }
@@ -166,7 +187,7 @@ function plugin_reservation_install()
 function plugin_reservation_uninstall()
 {
     global $DB;
-    $tables = ["glpi_plugin_reservation_reservations", "glpi_plugin_reservation_configs", "glpi_plugin_reservation_categories", "glpi_plugin_reservation_categories_items", "glpi_plugin_reservation_filterdefaults"];
+    $tables = ["glpi_plugin_reservation_reservations", "glpi_plugin_reservation_configs", "glpi_plugin_reservation_categories", "glpi_plugin_reservation_categories_items", "glpi_plugin_reservation_filterdefaults", "glpi_plugin_reservation_genericfilters"];
     foreach ($tables as $table) {
         $DB->doQuery("DROP TABLE IF EXISTS `$table`");
     }

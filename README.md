@@ -25,9 +25,13 @@ It allows to acquit the return of a material. If the reservation of a material i
 
 ### Availability filters
 
-Administrators can enable group and status filters in the plugin configuration. Both are disabled by default, so existing searches remain unchanged. Administrators can select default statuses and choose no default groups, fixed groups, or the current user's groups. GLPI's recursive group memberships are included. A user with no groups has no group restriction.
+Administrators can add ordered filters for supported GLPI search fields, including groups and statuses, and review the field mapping for each reservable item type. No filters are enabled by default. Existing group and status settings are migrated automatically when the plugin is upgraded.
 
-Users can change or clear the defaults when searching. Multiple values within one filter match any selected value; group and status filters are combined. Group matching uses the item's assigned group, not its technical group. Item types without the selected field do not match that filter. The filters narrow the availability list but do not grant or restrict permissions, and do not change the API.
+Text, number, boolean, date, datetime and compatible dropdown fields support type-specific operators and editable defaults. Group filters match the item's assigned group, not its technical group, and can default to selected groups or the current user's groups. GLPI's recursive group memberships are included; a user with no groups has no group restriction.
+
+Users can change or clear defaults when searching. Multiple values within one filter match any selected value, and different filters are combined. Administrators can independently include or exclude item types without a mapping and items whose mapped value is unset. New filters default to including missing fields and excluding unset values; migrated filters retain their previous policies. Filters narrow the availability list but do not grant or restrict permissions, and do not change the API.
+
+The field list includes searchable fields supplied by plugins when their metadata describes a supported direct field or dropdown. Fields requiring unverified joins, computed values or special conditions are shown as unsupported. Dropdown mappings in one filter must share the same GLPI value domain; use separate filters for different item-type-specific model tables. If a saved mapping becomes unavailable, affected items are excluded while the filter is active until an administrator reviews it.
 
 There are 2 automatic actions :
 
