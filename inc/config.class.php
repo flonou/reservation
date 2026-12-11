@@ -417,6 +417,18 @@ class PluginReservationConfig extends CommonDBTM
         ]);
         echo '</td></tr>';
 
+        foreach ([
+            'filter_groups_unset' => __('Items without an assigned group', 'reservation'),
+            'filter_groups_missing' => __('Item types without a group field', 'reservation'),
+        ] as $name => $label) {
+            echo '<tr class="tab_bg_2"><td>' . $label . ' : ';
+            Dropdown::showFromArray($name, [
+                'exclude' => __('Discard', 'reservation'),
+                'include' => __('Always include', 'reservation'),
+            ], ['value' => $this->getConfigurationValue($name, 'exclude')]);
+            echo '</td></tr>';
+        }
+
         $status_filter = $this->getConfigurationValue('filter_states_enabled', 0);
         echo '<tr class="tab_bg_2"><td>';
         echo "<input type='hidden' name='filter_states_enabled' value='0'>";
@@ -429,7 +441,19 @@ class PluginReservationConfig extends CommonDBTM
             'values' => PluginReservationFilter::getDefaultIds('states_id'),
             'entity' => $_SESSION['glpiactiveentities'],
         ]);
-        echo '</td></tr></table>';
+        echo '</td></tr>';
+        foreach ([
+            'filter_states_unset' => __('Items without a status', 'reservation'),
+            'filter_states_missing' => __('Item types without a status field', 'reservation'),
+        ] as $name => $label) {
+            echo '<tr class="tab_bg_2"><td>' . $label . ' : ';
+            Dropdown::showFromArray($name, [
+                'exclude' => __('Discard', 'reservation'),
+                'include' => __('Always include', 'reservation'),
+            ], ['value' => $this->getConfigurationValue($name, 'exclude')]);
+            echo '</td></tr>';
+        }
+        echo '</table>';
 
         echo "<input class=\"submit\" type=\"submit\" value='" . _sx('button', 'Save') . "'>";
         echo "</div>";

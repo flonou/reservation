@@ -50,6 +50,30 @@ msgstr ""
 msgid "Default statuses"
 msgstr ""
 
+#: inc/config.class.php
+msgid "Items without an assigned group"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Item types without a group field"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Items without a status"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Item types without a status field"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Discard"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Always include"
+msgstr ""
+
 #: inc/task.class.php:168
 #, php-format
 msgid "%1$s created a new reservation for the same item : %2$s"

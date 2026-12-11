@@ -15,6 +15,10 @@ if ($plugin->isActivated("reservation")) {
             $group_mode = 'none';
         }
         $PluginReservationConfig->setConfigurationValue('filter_groups_default', $group_mode);
+        foreach (['filter_groups_unset', 'filter_groups_missing', 'filter_states_unset', 'filter_states_missing'] as $name) {
+            $policy = $_POST[$name] ?? 'exclude';
+            $PluginReservationConfig->setConfigurationValue($name, $policy === 'include' ? 'include' : 'exclude');
+        }
         PluginReservationFilter::saveDefaultIds('groups_id', $_POST['filter_default_groups'] ?? []);
         PluginReservationFilter::saveDefaultIds('states_id', $_POST['filter_default_states'] ?? []);
     }

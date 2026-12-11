@@ -114,8 +114,18 @@ class PluginReservationFilter
             if ($ids === []) {
                 continue;
             }
+            $prefix = $field === 'groups_id' ? 'filter_groups' : 'filter_states';
+            $include_unset = PluginReservationConfig::getConfigurationValue($prefix . '_unset', 'exclude') === 'include';
+            $include_missing = PluginReservationConfig::getConfigurationValue($prefix . '_missing', 'exclude') === 'include';
+            if ($field === 'groups_id') {
+                $expanded = $ids;
+                foreach ($ids as $id) {
+                    $expanded = array_merge($expanded, getSonsOf('glpi_groups', $id));
+                }
+                $ids = self::normalizeIds($expanded);
+            }
             if ($field === 'groups_id' && $item instanceof AssignableItemInterface) {
-                $criteria['WHERE'][] = ["$table.id" => new QuerySubQuery([
+                $matching = ["$table.id" => new QuerySubQuery([
                     'SELECT' => 'items_id',
                     'FROM' => Group_Item::getTable(),
                     'WHERE' => [
@@ -124,12 +134,33 @@ class PluginReservationFilter
                         'groups_id' => $ids,
                     ],
                 ])];
+                if ($include_unset) {
+                    $assigned = new QuerySubQuery([
+                        'SELECT' => 'items_id',
+                        'FROM' => Group_Item::getTable(),
+                        'WHERE' => [
+                            'itemtype' => $item::class,
+                            'type' => Group_Item::GROUP_TYPE_NORMAL,
+                            'groups_id' => ['>', 0],
+                            'NOT' => ['items_id' => null],
+                        ],
+                    ]);
+                    $matching = ['OR' => [$matching, ["$table.id" => ['NOT IN', $assigned]]]];
+                }
+                $criteria['WHERE'][] = $matching;
                 continue;
             }
             if (!$item->isField($field)) {
-                return false;
+                if (!$include_missing) {
+                    return false;
+                }
+                continue;
             }
-            $criteria['WHERE'][] = ["$table.$field" => $ids];
+            $matching = ["$table.$field" => $ids];
+            if ($include_unset) {
+                $matching = ['OR' => [$matching, ["$table.$field" => null], ["$table.$field" => 0]]];
+            }
+            $criteria['WHERE'][] = $matching;
         }
         return true;
     }

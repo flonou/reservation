@@ -50,6 +50,30 @@ msgstr "Activer le filtre par statut"
 msgid "Default statuses"
 msgstr "Statuts par défaut"
 
+#: inc/config.class.php
+msgid "Items without an assigned group"
+msgstr "Matériels sans groupe attribué"
+
+#: inc/config.class.php
+msgid "Item types without a group field"
+msgstr "Types de matériel sans champ groupe"
+
+#: inc/config.class.php
+msgid "Items without a status"
+msgstr "Matériels sans statut"
+
+#: inc/config.class.php
+msgid "Item types without a status field"
+msgstr "Types de matériel sans champ statut"
+
+#: inc/config.class.php
+msgid "Discard"
+msgstr "Exclure"
+
+#: inc/config.class.php
+msgid "Always include"
+msgstr "Toujours inclure"
+
 #: inc/task.class.php:168
 #, php-format
 msgid "%1$s created a new reservation for the same item : %2$s"
