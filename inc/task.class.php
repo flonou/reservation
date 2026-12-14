@@ -255,7 +255,10 @@ class PluginReservationTask extends CommonDBTM
             $task->log("setlocale failed");
         }
 
-        $reservations_list = PluginReservationReservation::getAllReservations(["`baselinedate` < '" . $now . "'", 'effectivedate is null']);
+        $reservations_list = PluginReservationReservation::getAllReservations([
+            ['baselinedate' => ['<', $now]],
+            ['effectivedate' => null],
+        ]);
 
         foreach ($reservations_list as $reservation) {
             $resObj = new Reservation();
