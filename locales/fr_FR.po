@@ -23,6 +23,30 @@ msgid "Availability filters"
 msgstr "Filtres de disponibilité"
 
 #: inc/config.class.php
+msgid "Enable location filter"
+msgstr "Activer le filtre par lieu"
+
+#: inc/config.class.php
+msgid "Default locations"
+msgstr "Lieux par défaut"
+
+#: inc/config.class.php
+msgid "Selected locations"
+msgstr "Lieux sélectionnés"
+
+#: inc/config.class.php
+msgid "Current user location"
+msgstr "Lieu de l'utilisateur courant"
+
+#: inc/config.class.php
+msgid "Items without a location"
+msgstr "Matériels sans lieu"
+
+#: inc/config.class.php
+msgid "Item types without a location field"
+msgstr "Types de matériel sans champ lieu"
+
+#: inc/config.class.php
 msgid "Enable group filter"
 msgstr "Activer le filtre par groupe"
 

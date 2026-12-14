@@ -12,6 +12,7 @@ class PluginReservationFilter
     public static function getEnabled(): array
     {
         return [
+            'locations_id' => (bool) PluginReservationConfig::getConfigurationValue('filter_locations_enabled', 1),
             'groups_id' => (bool) PluginReservationConfig::getConfigurationValue('filter_groups_enabled', 0),
             'states_id' => (bool) PluginReservationConfig::getConfigurationValue('filter_states_enabled', 0),
         ];
@@ -19,7 +20,16 @@ class PluginReservationFilter
 
     public static function getDefaults(array $enabled): array
     {
-        $defaults = ['groups_id' => [], 'states_id' => []];
+        $defaults = ['locations_id' => [], 'groups_id' => [], 'states_id' => []];
+        if (!empty($enabled['locations_id'])) {
+            $mode = PluginReservationConfig::getConfigurationValue('filter_locations_default', 'user_location');
+            if ($mode === 'fixed') {
+                $defaults['locations_id'] = self::getDefaultIds('locations_id');
+            } elseif ($mode === 'user_location') {
+                $user = User::getById(Session::getLoginUserID());
+                $defaults['locations_id'] = self::normalizeIds([$user->fields['locations_id'] ?? 0]);
+            }
+        }
         if (!empty($enabled['groups_id'])) {
             $mode = PluginReservationConfig::getConfigurationValue('filter_groups_default', 'none');
             if ($mode === 'fixed') {
@@ -39,7 +49,7 @@ class PluginReservationFilter
     {
         global $DB;
 
-        foreach (['groups_id' => 'glpi_groups', 'states_id' => 'glpi_states'] as $field => $table) {
+        foreach (['locations_id' => 'glpi_locations', 'groups_id' => 'glpi_groups', 'states_id' => 'glpi_states'] as $field => $table) {
             $ids = self::normalizeIds($selections[$field] ?? []);
             $selections[$field] = [];
             if ($ids === []) {
@@ -57,7 +67,7 @@ class PluginReservationFilter
     {
         global $DB;
 
-        if (!in_array($field, ['groups_id', 'states_id'], true)) {
+        if (!in_array($field, ['locations_id', 'groups_id', 'states_id'], true)) {
             return [];
         }
 
@@ -77,7 +87,7 @@ class PluginReservationFilter
     {
         global $DB;
 
-        $tables = ['groups_id' => 'glpi_groups', 'states_id' => 'glpi_states'];
+        $tables = ['locations_id' => 'glpi_locations', 'groups_id' => 'glpi_groups', 'states_id' => 'glpi_states'];
         if (!isset($tables[$field])) {
             return;
         }
@@ -100,7 +110,7 @@ class PluginReservationFilter
     public static function resolveSelections(array $enabled, ?array $submitted, array $defaults): array
     {
         $selections = [];
-        foreach (['groups_id', 'states_id'] as $field) {
+        foreach (['locations_id', 'groups_id', 'states_id'] as $field) {
             $values = $submitted === null ? ($defaults[$field] ?? []) : ($submitted[$field] ?? []);
             $selections[$field] = !empty($enabled[$field]) ? self::normalizeIds($values) : [];
         }
@@ -109,18 +119,18 @@ class PluginReservationFilter
 
     public static function applyCriteria(array &$criteria, $item, string $table, array $selections): bool
     {
-        foreach (['groups_id', 'states_id'] as $field) {
+        foreach (['locations_id', 'groups_id', 'states_id'] as $field) {
             $ids = self::normalizeIds($selections[$field] ?? []);
             if ($ids === []) {
                 continue;
             }
-            $prefix = $field === 'groups_id' ? 'filter_groups' : 'filter_states';
+            $prefix = ['locations_id' => 'filter_locations', 'groups_id' => 'filter_groups', 'states_id' => 'filter_states'][$field];
             $include_unset = PluginReservationConfig::getConfigurationValue($prefix . '_unset', 'exclude') === 'include';
             $include_missing = PluginReservationConfig::getConfigurationValue($prefix . '_missing', 'exclude') === 'include';
-            if ($field === 'groups_id') {
+            if ($field === 'groups_id' || $field === 'locations_id') {
                 $expanded = $ids;
                 foreach ($ids as $id) {
-                    $expanded = array_merge($expanded, getSonsOf('glpi_groups', $id));
+                    $expanded = array_merge($expanded, getSonsOf($field === 'groups_id' ? 'glpi_groups' : 'glpi_locations', $id));
                 }
                 $ids = self::normalizeIds($expanded);
             }

@@ -138,7 +138,6 @@ $_SESSION['glpi_plugin_reservation_filters'] = $filter_selections;
 
 TemplateRenderer::getInstance()->display('@reservation/dates_forms.html.twig', [
     'reservation_types' => $reservation_types,
-    'default_location' => (int) ($_POST['locations_id'] ?? User::getById(Session::getLoginUserID())->fields['locations_id'] ?? 0),
     'form_dates' => $form_dates,
     'enabled_filters' => $enabled_filters,
     'filter_selections' => $filter_selections,

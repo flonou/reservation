@@ -50,9 +50,12 @@
                             display_emptychoice: true
                         }) }}
 
-                        {{ fields.dropdownField('Location', 'locations_id', default_location, __('Item location'), {
-                            entity: session('glpiactiveentities')
-                        }) }}
+                        {% if enabled_filters['locations_id'] %}
+                            {{ fields.dropdownField('Location', 'locations_id', filter_selections['locations_id'], __('Item location'), {
+                                multiple: true,
+                                entity: session('glpiactiveentities')
+                            }) }}
+                        {% endif %}
 
                         {% if enabled_filters['groups_id'] %}
                             {{ fields.dropdownField('Group', 'groups_id', filter_selections['groups_id'], __('Group'), {
